@@ -561,7 +561,7 @@
         function spawnEnemies(spec = null) {
             if (enemies.length >= 14) return false;
             
-            // Randomly select one of 10 enemy types
+            // Use an explicit type for timed events; otherwise choose randomly.
             const enemySpec = spec || ENEMY_SPECS[Math.floor(Math.random() * ENEMY_SPECS.length)];
             const spawnMargin = 60;
             let sx, sy;
