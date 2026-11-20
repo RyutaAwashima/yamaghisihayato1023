@@ -102,7 +102,7 @@
                     <div id="card-pheasant" data-companion="pheasant" class="companion-card relative p-5 bg-slate-900/80 border-2 border-cyan-500/40 rounded-2xl cursor-pointer hover:border-cyan-400 transition-all duration-200 group flex flex-col justify-between hover:shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:-translate-y-1">
                         <div>
                             <div class="flex items-center justify-between mb-3">
-                                <span class="text-3xl">雉</span>
+                                <span class="text-3xl drop-shadow-[0_0_10px_rgba(34,211,238,0.9)]" role="img" aria-label="サイバーキジ">🐦</span>
                                 <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">PIERCING SNIPER</span>
                             </div>
                             <h3 class="text-lg font-extrabold text-cyan-400 group-hover:text-cyan-300 mb-1">Cyber Pheasant (サイバーキジ)</h3>
@@ -143,7 +143,12 @@
                     <div class="text-[10px] font-bold text-cyan-400 tracking-widest">CURRENT SCORE</div>
                     <div id="hud-score" class="text-2xl font-black text-white tracking-wide">000,000</div>
                     <div class="text-[10px] text-slate-400 mt-0.5">討伐数: <span id="hud-kills" class="text-slate-200 font-bold">0</span></div>
+                    <div class="text-[10px] text-slate-400">経過時間: <span id="hud-time" class="text-slate-200 font-bold">00:00</span></div>
                 </div>
+            </div>
+
+            <div id="hud-event" class="hidden absolute top-24 inset-x-0 mx-auto w-fit px-5 py-2 rounded-xl border border-rose-400/70 bg-rose-950/90 text-rose-200 font-black tracking-widest shadow-[0_0_24px_rgba(244,63,94,0.5)] animate-pulse">
+                🔥 紅蓮鬼襲来！
             </div>
 
             <!-- Gravity Field Proximity Indicator -->
@@ -270,7 +275,7 @@
 
                     <div class="bg-slate-950/60 p-4 rounded-xl border border-cyan-500/40">
                         <div class="flex items-center gap-3 mb-2">
-                            <span class="text-2xl">雉</span>
+                            <span class="text-2xl drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" role="img" aria-label="サイバーキジ">🐦</span>
                             <h4 class="text-base font-bold text-cyan-400">Cyber Pheasant (サイバーキジ)</h4>
                         </div>
                         <p class="text-xs text-slate-300 leading-relaxed">
@@ -453,6 +458,8 @@
         const hudWarning = document.getElementById('hud-warning');
         const hudCompanionIcon = document.getElementById('hud-companion-icon');
         const hudCompanionName = document.getElementById('hud-companion-name');
+        const hudTime = document.getElementById('hud-time');
+        const hudEvent = document.getElementById('hud-event');
 
         const modalOni = document.getElementById('modal-oni-dossier');
         const modalCompanion = document.getElementById('modal-companion-dossier');
@@ -465,6 +472,8 @@
         const maxHp = 5;
         let selectedCompanion = 'dog'; // dog, monkey, pheasant
         let iFrame = 0;
+        let gameStartedAt = 0;
+        let nextTimedEventSeconds = 30;
 
         // Key states
         const keys = {};
@@ -549,11 +558,11 @@
 
         // Enemy Spawner
         let spawnTimer = 0;
-        function spawnEnemies() {
-            if (enemies.length >= 14) return;
+        function spawnEnemies(spec = null) {
+            if (enemies.length >= 14) return false;
             
             // Randomly select one of 10 enemy types
-            const spec = ENEMY_SPECS[Math.floor(Math.random() * ENEMY_SPECS.length)];
+            const enemySpec = spec || ENEMY_SPECS[Math.floor(Math.random() * ENEMY_SPECS.length)];
             const spawnMargin = 60;
             let sx, sy;
 
@@ -566,12 +575,12 @@
             }
 
             enemies.push({
-                ...spec,
+                ...enemySpec,
                 id: Math.random(),
                 x: sx,
                 y: sy,
-                currentHp: spec.hp,
-                maxHp: spec.hp,
+                currentHp: enemySpec.hp,
+                maxHp: enemySpec.hp,
                 vx: (Math.random() - 0.5) * 1.5,
                 vy: Math.random() * 1.2 + 0.8,
                 shootTimer: Math.random() * 60,
@@ -579,6 +588,7 @@
                 beamTimer: 0,
                 angle: Math.random() * Math.PI * 2
             });
+            return true;
         }
 
         // START GAME MATCH
@@ -592,6 +602,10 @@
             kills = 0;
             playerHp = 5;
             iFrame = 0;
+            gameStartedAt = performance.now();
+            nextTimedEventSeconds = 30;
+            hudTime.textContent = '00:00';
+            hudEvent.classList.add('hidden');
 
             player.x = screenWidth / 2;
             player.y = screenHeight * 0.75;
@@ -611,7 +625,7 @@
             const companionMap = {
                 'dog': { name: 'Cyber Dog Active', icon: '🐕' },
                 'monkey': { name: 'Cyber Monkey Active', icon: '🐒' },
-                'pheasant': { name: 'Cyber Pheasant Active', icon: '雉' }
+                'pheasant': { name: 'Cyber Pheasant Active', icon: '🐦' }
             };
             hudCompanionIcon.textContent = companionMap[selectedCompanion].icon;
             hudCompanionName.textContent = companionMap[selectedCompanion].name;
@@ -636,7 +650,7 @@
             const companionDisplay = {
                 'dog': '🐕 Cyber Dog (サイバー犬)',
                 'monkey': '🐒 Cyber Monkey (サイバーサル)',
-                'pheasant': '雉 Cyber Pheasant (サイバーキジ)'
+                'pheasant': '🐦 Cyber Pheasant (サイバーキジ)'
             };
             document.getElementById('go-companion').textContent = companionDisplay[selectedCompanion] || 'Cyber Dog';
 
@@ -721,6 +735,22 @@
             });
 
             if (gameState !== 'PLAYING') return;
+
+            const elapsedSeconds = Math.floor((performance.now() - gameStartedAt) / 1000);
+            const minutes = Math.floor(elapsedSeconds / 60).toString().padStart(2, '0');
+            const seconds = (elapsedSeconds % 60).toString().padStart(2, '0');
+            hudTime.textContent = `${minutes}:${seconds}`;
+
+            if (elapsedSeconds >= nextTimedEventSeconds) {
+                const crimsonOni = ENEMY_SPECS.find(spec => spec.type === 'CRIMSON');
+                if (!crimsonOni) throw new Error('CRIMSON enemy specification is missing');
+
+                if (spawnEnemies(crimsonOni)) {
+                    nextTimedEventSeconds = (Math.floor(elapsedSeconds / 30) + 1) * 30;
+                    hudEvent.classList.remove('hidden');
+                    window.setTimeout(() => hudEvent.classList.add('hidden'), 3000);
+                }
+            }
 
             // Player Movement via Keyboard (WASD / Arrow Keys)
             let dx = 0, dy = 0;
@@ -1245,7 +1275,7 @@
                 ctx.lineWidth = 1.5;
                 ctx.stroke();
 
-                const icons = { 'dog': '🐕', 'monkey': '🐒', 'pheasant': '雉' };
+                const icons = { 'dog': '🐕', 'monkey': '🐒', 'pheasant': '🐦' };
                 ctx.font = '10px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
@@ -1375,7 +1405,6 @@
             audioCtx.playUiClick();
             modalOni.classList.add('hidden');
         });
-
         document.getElementById('btn-open-companion-dossier').addEventListener('click', () => {
             audioCtx.init();
             audioCtx.playUiClick();
@@ -1386,7 +1415,8 @@
             modalCompanion.classList.add('hidden');
         });
 
-        // START ENGINE LOOP
+        // Initial render and game loop start
+        renderHpDisplay();
         requestAnimationFrame(loop);
     </script>
 </body>
