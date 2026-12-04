@@ -102,17 +102,7 @@
                     <div id="card-pheasant" data-companion="pheasant" class="companion-card relative p-5 bg-slate-900/80 border-2 border-cyan-500/40 rounded-2xl cursor-pointer hover:border-cyan-400 transition-all duration-200 group flex flex-col justify-between hover:shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:-translate-y-1">
                         <div>
                             <div class="flex items-center justify-between mb-3">
-                                <svg viewBox="0 0 80 64" class="w-12 h-10" role="img" aria-label="サイバーキジのイラスト">
-                                    <path d="M29 40C18 45 12 53 3 57c14 0 25-5 36-12M32 38C21 40 15 46 8 50c13-1 24-4 34-9" fill="#0e7490" stroke="#67e8f9" stroke-width="2" stroke-linejoin="round"/>
-                                    <ellipse cx="39" cy="38" rx="18" ry="11" fill="#155e75" stroke="#67e8f9" stroke-width="2"/>
-                                    <path d="M28 37c7-8 19-8 23 0-5 7-16 8-23 0Z" fill="#22d3ee"/>
-                                    <path d="M48 34c5-5 6-12 11-16" fill="none" stroke="#06b6d4" stroke-width="6" stroke-linecap="round"/>
-                                    <circle cx="61" cy="15" r="5" fill="#0891b2" stroke="#67e8f9" stroke-width="1.5"/>
-                                    <path d="m65 14 10-3-7 7Z" fill="#fbbf24"/>
-                                    <path d="m58 9 2-5 3 5" fill="#fb7185" stroke="#fb7185" stroke-width="2" stroke-linejoin="round"/>
-                                    <circle cx="62" cy="14" r="1" fill="#ecfeff"/>
-                                    <path d="m36 47-2 7m10-7 2 7" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
-                                </svg>
+                                <span class="text-3xl drop-shadow-[0_0_10px_rgba(34,211,238,0.9)]" role="img" aria-label="サイバーキジ">🐦</span>
                                 <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">PIERCING SNIPER</span>
                             </div>
                             <h3 class="text-lg font-extrabold text-cyan-400 group-hover:text-cyan-300 mb-1">Cyber Pheasant (サイバーキジ)</h3>
@@ -162,7 +152,12 @@
                     <div class="text-[10px] font-bold text-cyan-400 tracking-widest">CURRENT SCORE</div>
                     <div id="hud-score" class="text-2xl font-black text-white tracking-wide">000,000</div>
                     <div class="text-[10px] text-slate-400 mt-0.5">討伐数: <span id="hud-kills" class="text-slate-200 font-bold">0</span></div>
+                    <div class="text-[10px] text-slate-400">経過時間: <span id="hud-time" class="text-slate-200 font-bold">00:00</span></div>
                 </div>
+            </div>
+
+            <div id="hud-event" class="hidden absolute top-24 inset-x-0 mx-auto w-fit px-5 py-2 rounded-xl border border-rose-400/70 bg-rose-950/90 text-rose-200 font-black tracking-widest shadow-[0_0_24px_rgba(244,63,94,0.5)] animate-pulse">
+                🔥 紅蓮鬼襲来！
             </div>
 
             <!-- Gravity Field Proximity Indicator -->
@@ -299,17 +294,7 @@
 
                     <div class="bg-slate-950/60 p-4 rounded-xl border border-cyan-500/40">
                         <div class="flex items-center gap-3 mb-2">
-                            <svg viewBox="0 0 80 64" class="w-12 h-10" role="img" aria-label="サイバーキジのイラスト">
-                                <path d="M29 40C18 45 12 53 3 57c14 0 25-5 36-12M32 38C21 40 15 46 8 50c13-1 24-4 34-9" fill="#0e7490" stroke="#67e8f9" stroke-width="2" stroke-linejoin="round"/>
-                                <ellipse cx="39" cy="38" rx="18" ry="11" fill="#155e75" stroke="#67e8f9" stroke-width="2"/>
-                                <path d="M28 37c7-8 19-8 23 0-5 7-16 8-23 0Z" fill="#22d3ee"/>
-                                <path d="M48 34c5-5 6-12 11-16" fill="none" stroke="#06b6d4" stroke-width="6" stroke-linecap="round"/>
-                                <circle cx="61" cy="15" r="5" fill="#0891b2" stroke="#67e8f9" stroke-width="1.5"/>
-                                <path d="m65 14 10-3-7 7Z" fill="#fbbf24"/>
-                                <path d="m58 9 2-5 3 5" fill="#fb7185" stroke="#fb7185" stroke-width="2" stroke-linejoin="round"/>
-                                <circle cx="62" cy="14" r="1" fill="#ecfeff"/>
-                                <path d="m36 47-2 7m10-7 2 7" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
+                            <span class="text-2xl">雉</span>
                             <h4 class="text-base font-bold text-cyan-400">Cyber Pheasant (サイバーキジ)</h4>
                         </div>
                         <p class="text-xs text-slate-300 leading-relaxed">
@@ -492,10 +477,6 @@
         const hudWarning = document.getElementById('hud-warning');
         const hudCompanionIcon = document.getElementById('hud-companion-icon');
         const hudCompanionName = document.getElementById('hud-companion-name');
-        const hudSpecialCount = document.getElementById('hud-special-count');
-        const hudSpecialFill = document.getElementById('hud-special-fill');
-        const hudSpecialHint = document.getElementById('hud-special-hint');
-        const specialButton = document.getElementById('btn-special');
 
         const modalOni = document.getElementById('modal-oni-dossier');
         const modalCompanion = document.getElementById('modal-companion-dossier');
@@ -512,6 +493,8 @@
         let specialGauge = 0;
         let specialEffect = null;
         let iFrame = 0;
+        let gameStartedAt = 0;
+        let nextTimedEventSeconds = 30;
 
         // Key states
         const keys = {};
@@ -596,11 +579,11 @@
 
         // Enemy Spawner
         let spawnTimer = 0;
-        function spawnEnemies() {
-            if (enemies.length >= 14) return;
+        function spawnEnemies(spec = null) {
+            if (enemies.length >= 14) return false;
             
-            // Randomly select one of 10 enemy types
-            const spec = ENEMY_SPECS[Math.floor(Math.random() * ENEMY_SPECS.length)];
+            // Use an explicit type for timed events; otherwise choose randomly.
+            const enemySpec = spec || ENEMY_SPECS[Math.floor(Math.random() * ENEMY_SPECS.length)];
             const spawnMargin = 60;
             let sx, sy;
 
@@ -613,12 +596,12 @@
             }
 
             enemies.push({
-                ...spec,
+                ...enemySpec,
                 id: Math.random(),
                 x: sx,
                 y: sy,
-                currentHp: spec.hp,
-                maxHp: spec.hp,
+                currentHp: enemySpec.hp,
+                maxHp: enemySpec.hp,
                 vx: (Math.random() - 0.5) * 1.5,
                 vy: Math.random() * 1.2 + 0.8,
                 shootTimer: Math.random() * 60,
@@ -626,6 +609,7 @@
                 beamTimer: 0,
                 angle: Math.random() * Math.PI * 2
             });
+            return true;
         }
 
         // START GAME MATCH
@@ -642,6 +626,10 @@
             specialGauge = 0;
             specialEffect = null;
             iFrame = 0;
+            gameStartedAt = performance.now();
+            nextTimedEventSeconds = 30;
+            hudTime.textContent = '00:00';
+            hudEvent.classList.add('hidden');
 
             player.x = screenWidth / 2;
             player.y = screenHeight * 0.75;
@@ -859,7 +847,6 @@
             });
 
             if (gameState !== 'PLAYING') return;
-            if (specialEffect) specialEffect.frames--;
 
             // Player Movement via Keyboard (WASD / Arrow Keys)
             let dx = 0, dy = 0;
@@ -1590,12 +1577,11 @@
                     ctx.lineWidth = 1.5;
                     ctx.stroke();
 
-                    const icons = { 'dog': '🐕', 'monkey': '🐒' };
-                    ctx.font = '10px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(icons[selectedCompanion], 0, 0);
-                }
+                const icons = { 'dog': '🐕', 'monkey': '🐒', 'pheasant': '雉' };
+                ctx.font = '10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(icons[selectedCompanion], 0, 0);
                 ctx.restore();
 
                 // Draw Player Bullets
@@ -1738,7 +1724,6 @@
             audioCtx.playUiClick();
             modalOni.classList.add('hidden');
         });
-
         document.getElementById('btn-open-companion-dossier').addEventListener('click', () => {
             audioCtx.init();
             audioCtx.playUiClick();
@@ -1749,7 +1734,8 @@
             modalCompanion.classList.add('hidden');
         });
 
-        // START ENGINE LOOP
+        // Initial render and game loop start
+        renderHpDisplay();
         requestAnimationFrame(loop);
     </script>
 </body>
