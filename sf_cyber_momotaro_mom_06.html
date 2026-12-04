@@ -80,7 +80,7 @@
                                 <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">LOCK-ON PLASMA</span>
                             </div>
                             <h3 class="text-lg font-extrabold text-amber-400 group-hover:text-amber-300 mb-1">Cyber Dog (サイバー犬)</h3>
-                            <p class="text-xs text-slate-300 leading-relaxed mb-3">周囲の鬼を自律ロックオンし誘導高周波プラズマを連続掃射。前方固定攻撃の死角をカバー。</p>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-3">周囲の鬼を自律ロックオンし誘導高周波プラズマを連続掃射。専用アイテムで連射速度が上昇。</p>
                         </div>
                         <button class="w-full py-2 bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 font-bold rounded-xl border border-amber-500/50 text-sm transition-colors text-center">選択して出撃</button>
                     </div>
@@ -93,7 +93,7 @@
                                 <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ITEM MAG & VULCAN</span>
                             </div>
                             <h3 class="text-lg font-extrabold text-emerald-400 group-hover:text-emerald-300 mb-1">Cyber Monkey (サイバーサル)</h3>
-                            <p class="text-xs text-slate-300 leading-relaxed mb-3">正面ツインバルカン砲で前方集中火力を圧倒的補強。強力な磁力フィールドで戦利品を連続吸入。</p>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-3">正面ツインバルカン砲と磁力フィールドを装備。専用アイテムでバルカンの威力が上昇。</p>
                         </div>
                         <button class="w-full py-2 bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-300 font-bold rounded-xl border border-emerald-500/50 text-sm transition-colors text-center">選択して出撃</button>
                     </div>
@@ -102,11 +102,21 @@
                     <div id="card-pheasant" data-companion="pheasant" class="companion-card relative p-5 bg-slate-900/80 border-2 border-cyan-500/40 rounded-2xl cursor-pointer hover:border-cyan-400 transition-all duration-200 group flex flex-col justify-between hover:shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:-translate-y-1">
                         <div>
                             <div class="flex items-center justify-between mb-3">
-                                <span class="text-3xl">雉</span>
+                                <svg viewBox="0 0 80 64" class="w-12 h-10" role="img" aria-label="サイバーキジのイラスト">
+                                    <path d="M29 40C18 45 12 53 3 57c14 0 25-5 36-12M32 38C21 40 15 46 8 50c13-1 24-4 34-9" fill="#0e7490" stroke="#67e8f9" stroke-width="2" stroke-linejoin="round"/>
+                                    <ellipse cx="39" cy="38" rx="18" ry="11" fill="#155e75" stroke="#67e8f9" stroke-width="2"/>
+                                    <path d="M28 37c7-8 19-8 23 0-5 7-16 8-23 0Z" fill="#22d3ee"/>
+                                    <path d="M48 34c5-5 6-12 11-16" fill="none" stroke="#06b6d4" stroke-width="6" stroke-linecap="round"/>
+                                    <circle cx="61" cy="15" r="5" fill="#0891b2" stroke="#67e8f9" stroke-width="1.5"/>
+                                    <path d="m65 14 10-3-7 7Z" fill="#fbbf24"/>
+                                    <path d="m58 9 2-5 3 5" fill="#fb7185" stroke="#fb7185" stroke-width="2" stroke-linejoin="round"/>
+                                    <circle cx="62" cy="14" r="1" fill="#ecfeff"/>
+                                    <path d="m36 47-2 7m10-7 2 7" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
                                 <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">PIERCING SNIPER</span>
                             </div>
                             <h3 class="text-lg font-extrabold text-cyan-400 group-hover:text-cyan-300 mb-1">Cyber Pheasant (サイバーキジ)</h3>
-                            <p class="text-xs text-slate-300 leading-relaxed mb-3">前方直線のすべての敵鬼や銀鬼の盾を完全貫通する高出力フェザービームを垂直射出。</p>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-3">敵鬼や銀鬼の盾を貫通するビームを射出。専用アイテムで威力と射程が上昇。</p>
                         </div>
                         <button class="w-full py-2 bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-300 font-bold rounded-xl border border-cyan-500/50 text-sm transition-colors text-center">選択して出撃</button>
                     </div>
@@ -136,6 +146,15 @@
                         <span id="hud-companion-icon" class="text-base">🐕</span>
                         <span id="hud-companion-name" class="text-xs font-bold text-slate-200">Cyber Dog Active</span>
                     </div>
+                    <div class="w-48 rounded-lg border border-amber-500/40 bg-slate-900/90 px-3 py-2 shadow-lg backdrop-blur">
+                        <div class="mb-1 flex items-center justify-between text-[10px] font-bold tracking-wider">
+                            <span class="text-amber-300">SPECIAL</span>
+                            <span id="hud-special-count" class="text-slate-200">0/5</span>
+                        </div>
+                        <div class="h-2 overflow-hidden rounded-full bg-slate-700">
+                            <div id="hud-special-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 transition-all duration-200"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Score & Defeats -->
@@ -152,6 +171,16 @@
                     ⚠️ WARNING: BLACK HOLE GRAVITY FIELD (620px) ⚠️
                 </span>
             </div>
+
+            <div class="absolute bottom-3 left-3 flex items-center gap-3 rounded-lg border border-slate-700/70 bg-slate-950/80 px-3 py-1.5 text-[10px] text-slate-200 shadow-lg">
+                <span class="flex items-center gap-1.5"><span class="inline-block h-1 w-4 rounded-full bg-cyan-300 shadow-[0_0_6px_#67e8f9]"></span>自弾</span>
+                <span class="flex items-center gap-1.5"><span class="inline-block h-2 w-2 rounded-full bg-rose-400"></span>敵弾</span>
+            </div>
+            <button id="btn-special" type="button" disabled class="pointer-events-auto absolute bottom-4 right-4 z-20 flex min-w-32 flex-col items-center rounded-2xl border-2 border-amber-400/70 bg-slate-900/95 px-5 py-3 text-white shadow-[0_0_18px_rgba(245,158,11,0.35)] transition-all disabled:cursor-not-allowed disabled:opacity-40">
+                <span class="text-xl">⚡</span>
+                <span class="text-sm font-black tracking-wider">必殺技</span>
+                <span id="hud-special-hint" class="text-[10px] text-slate-300">鬼を5体撃破</span>
+            </button>
         </div>
 
         <!-- GAME OVER OVERLAY -->
@@ -254,7 +283,7 @@
                             <h4 class="text-base font-bold text-amber-400">Cyber Dog (サイバー犬)</h4>
                         </div>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            全自動ロックオン索敵機能を持ち、死角の敵鬼へホーミング高周波弾を連射。前方固定射撃の死角を補う万能ドローン。
+                            全自動ロックオン索敵機能を持ち、死角の敵鬼へホーミング高周波弾を連射。専用アイテムで連射速度が上昇する。
                         </p>
                     </div>
 
@@ -264,17 +293,27 @@
                             <h4 class="text-base font-bold text-emerald-400">Cyber Monkey (サイバーサル)</h4>
                         </div>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            前面にツインバルカン砲を展開。磁力牽引フィールドにより、遠くに落ちた「回復きびだんご」「武器強化」アイテムを吸い寄せる。
+                            前面にツインバルカン砲を展開。専用アイテムで威力が上昇し、磁力牽引フィールドで遠くのアイテムを吸い寄せる。
                         </p>
                     </div>
 
                     <div class="bg-slate-950/60 p-4 rounded-xl border border-cyan-500/40">
                         <div class="flex items-center gap-3 mb-2">
-                            <span class="text-2xl">雉</span>
+                            <svg viewBox="0 0 80 64" class="w-12 h-10" role="img" aria-label="サイバーキジのイラスト">
+                                <path d="M29 40C18 45 12 53 3 57c14 0 25-5 36-12M32 38C21 40 15 46 8 50c13-1 24-4 34-9" fill="#0e7490" stroke="#67e8f9" stroke-width="2" stroke-linejoin="round"/>
+                                <ellipse cx="39" cy="38" rx="18" ry="11" fill="#155e75" stroke="#67e8f9" stroke-width="2"/>
+                                <path d="M28 37c7-8 19-8 23 0-5 7-16 8-23 0Z" fill="#22d3ee"/>
+                                <path d="M48 34c5-5 6-12 11-16" fill="none" stroke="#06b6d4" stroke-width="6" stroke-linecap="round"/>
+                                <circle cx="61" cy="15" r="5" fill="#0891b2" stroke="#67e8f9" stroke-width="1.5"/>
+                                <path d="m65 14 10-3-7 7Z" fill="#fbbf24"/>
+                                <path d="m58 9 2-5 3 5" fill="#fb7185" stroke="#fb7185" stroke-width="2" stroke-linejoin="round"/>
+                                <circle cx="62" cy="14" r="1" fill="#ecfeff"/>
+                                <path d="m36 47-2 7m10-7 2 7" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
                             <h4 class="text-base font-bold text-cyan-400">Cyber Pheasant (サイバーキジ)</h4>
                         </div>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            直線上のすべての敵鬼・銀鬼の盾を完全貫通する「フェザービーム」を前方へ定期照射。正面の敵集団を一瞬で一網打尽にする。
+                            直線上のすべての敵鬼・銀鬼の盾を完全貫通する「フェザービーム」を前方へ定期照射。専用アイテムで威力と射程が上昇する。
                         </p>
                     </div>
                 </div>
@@ -453,6 +492,10 @@
         const hudWarning = document.getElementById('hud-warning');
         const hudCompanionIcon = document.getElementById('hud-companion-icon');
         const hudCompanionName = document.getElementById('hud-companion-name');
+        const hudSpecialCount = document.getElementById('hud-special-count');
+        const hudSpecialFill = document.getElementById('hud-special-fill');
+        const hudSpecialHint = document.getElementById('hud-special-hint');
+        const specialButton = document.getElementById('btn-special');
 
         const modalOni = document.getElementById('modal-oni-dossier');
         const modalCompanion = document.getElementById('modal-companion-dossier');
@@ -464,6 +507,10 @@
         let playerHp = 5;
         const maxHp = 5;
         let selectedCompanion = 'dog'; // dog, monkey, pheasant
+        let companionUpgradeCollected = false;
+        const maxSpecialGauge = 5;
+        let specialGauge = 0;
+        let specialEffect = null;
         let iFrame = 0;
 
         // Key states
@@ -591,6 +638,9 @@
             score = 0;
             kills = 0;
             playerHp = 5;
+            companionUpgradeCollected = false;
+            specialGauge = 0;
+            specialEffect = null;
             iFrame = 0;
 
             player.x = screenWidth / 2;
@@ -611,10 +661,11 @@
             const companionMap = {
                 'dog': { name: 'Cyber Dog Active', icon: '🐕' },
                 'monkey': { name: 'Cyber Monkey Active', icon: '🐒' },
-                'pheasant': { name: 'Cyber Pheasant Active', icon: '雉' }
+                'pheasant': { name: 'Cyber Pheasant Active', icon: '🐦' }
             };
             hudCompanionIcon.textContent = companionMap[selectedCompanion].icon;
             hudCompanionName.textContent = companionMap[selectedCompanion].name;
+            renderSpecialGauge();
 
             screenTitle.classList.add('hidden');
             screenGameOver.classList.add('hidden');
@@ -636,7 +687,7 @@
             const companionDisplay = {
                 'dog': '🐕 Cyber Dog (サイバー犬)',
                 'monkey': '🐒 Cyber Monkey (サイバーサル)',
-                'pheasant': '雉 Cyber Pheasant (サイバーキジ)'
+                'pheasant': '🐦 Cyber Pheasant (サイバーキジ)'
             };
             document.getElementById('go-companion').textContent = companionDisplay[selectedCompanion] || 'Cyber Dog';
 
@@ -654,6 +705,9 @@
             score = 0;
             kills = 0;
             playerHp = 5;
+            specialGauge = 0;
+            specialEffect = null;
+            renderSpecialGauge();
 
             enemies = [];
             playerBullets = [];
@@ -699,13 +753,97 @@
         function trySpawnItem(x, y) {
             if (Math.random() < 0.12) {
                 const types = ['HP', 'WEAPON', 'SHIELD'];
-                const type = types[Math.floor(Math.random() * types.length)];
+                const dropCompanionUpgrade = !companionUpgradeCollected && Math.random() < 0.5;
+                const type = dropCompanionUpgrade
+                    ? 'COMPANION_UPGRADE'
+                    : types[Math.floor(Math.random() * types.length)];
                 items.push({
                     x, y,
                     type,
+                    companion: type === 'COMPANION_UPGRADE' ? selectedCompanion : null,
                     vy: 1.2,
                     radius: 12
                 });
+            }
+        }
+
+        function renderSpecialGauge() {
+            const ready = specialGauge >= maxSpecialGauge;
+            hudSpecialCount.textContent = `${specialGauge}/${maxSpecialGauge}`;
+            hudSpecialFill.style.width = `${(specialGauge / maxSpecialGauge) * 100}%`;
+            hudSpecialHint.textContent = ready ? 'タップで発動' : `あと${maxSpecialGauge - specialGauge}体撃破`;
+            specialButton.disabled = !ready;
+            specialButton.classList.toggle('animate-pulse', ready);
+        }
+
+        function damageEnemy(enemy, damage, hitX, hitY, chargeSpecial = true) {
+            const enemyIndex = enemies.indexOf(enemy);
+            if (enemyIndex === -1) return;
+
+            enemy.currentHp -= damage;
+            createExplosionParticles(hitX, hitY, enemy.color, 5);
+            audioCtx.playHit();
+
+            if (enemy.currentHp > 0) return;
+
+            score += enemy.score;
+            kills++;
+            hudScore.textContent = score.toLocaleString().padStart(6, '0');
+            hudKills.textContent = kills;
+            if (chargeSpecial) {
+                specialGauge = Math.min(specialGauge + 1, maxSpecialGauge);
+                renderSpecialGauge();
+            }
+
+            if (enemy.type === 'ORANGE') {
+                for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+                    enemyBullets.push({ x: enemy.x, y: enemy.y, vx: Math.cos(a) * 4, vy: Math.sin(a) * 4, color: '#f97316' });
+                }
+            }
+
+            createExplosionParticles(enemy.x, enemy.y, enemy.color, 20);
+            audioCtx.playExplosion(120);
+            trySpawnItem(enemy.x, enemy.y);
+            enemies.splice(enemyIndex, 1);
+        }
+
+        function activateSpecialAttack() {
+            if (gameState !== 'PLAYING' || specialGauge < maxSpecialGauge) return;
+
+            specialGauge = 0;
+            renderSpecialGauge();
+            audioCtx.playExplosion(180);
+
+            const targets = enemies.slice();
+            if (selectedCompanion === 'dog') {
+                specialEffect = {
+                    type: 'dog',
+                    frames: 48,
+                    duration: 48,
+                    originX: companion.x,
+                    originY: companion.y,
+                    targets: targets.map(enemy => ({ x: enemy.x, y: enemy.y }))
+                };
+                targets.forEach(enemy => {
+                    createExplosionParticles(enemy.x, enemy.y, '#fbbf24', 24);
+                    damageEnemy(enemy, 8, enemy.x, enemy.y, false);
+                });
+            } else if (selectedCompanion === 'monkey') {
+                specialEffect = { type: 'monkey', frames: 48, duration: 48, x: player.x, y: player.y };
+                createExplosionParticles(player.x, player.y, '#34d399', 64);
+                targets.forEach(enemy => damageEnemy(enemy, 5, enemy.x, enemy.y, false));
+                enemyBullets = [];
+            } else if (selectedCompanion === 'pheasant') {
+                specialEffect = {
+                    type: 'pheasant',
+                    frames: 120,
+                    duration: 120,
+                    x: companion.x,
+                    y: companion.y,
+                    angle: 0,
+                    hitEnemyIds: new Set()
+                };
+                createExplosionParticles(companion.x, companion.y, '#67e8f9', 32);
             }
         }
 
@@ -721,6 +859,7 @@
             });
 
             if (gameState !== 'PLAYING') return;
+            if (specialEffect) specialEffect.frames--;
 
             // Player Movement via Keyboard (WASD / Arrow Keys)
             let dx = 0, dy = 0;
@@ -791,8 +930,33 @@
             companion.x = player.x + Math.cos(companion.angle) * orbitDist;
             companion.y = player.y + Math.sin(companion.angle) * orbitDist;
 
+            if (specialEffect && specialEffect.type === 'pheasant') {
+                specialEffect.x = companion.x;
+                specialEffect.y = companion.y;
+                const sweepProgress = 1 - specialEffect.frames / specialEffect.duration;
+                specialEffect.angle = -Math.PI * sweepProgress;
+                const beamLength = Math.hypot(screenWidth, screenHeight) * 1.5;
+                const beamDirectionX = Math.cos(specialEffect.angle);
+                const beamDirectionY = Math.sin(specialEffect.angle);
+
+                enemies.slice().forEach(enemy => {
+                    if (specialEffect.hitEnemyIds.has(enemy.id)) return;
+                    const relativeX = enemy.x - specialEffect.x;
+                    const relativeY = enemy.y - specialEffect.y;
+                    const distanceAlongBeam = relativeX * beamDirectionX + relativeY * beamDirectionY;
+                    const distanceFromBeam = Math.abs(relativeX * beamDirectionY - relativeY * beamDirectionX);
+                    if (distanceAlongBeam >= 0 &&
+                        distanceAlongBeam <= beamLength &&
+                        distanceFromBeam <= enemy.radius + 40) {
+                        specialEffect.hitEnemyIds.add(enemy.id);
+                        damageEnemy(enemy, 18, enemy.x, enemy.y, false);
+                    }
+                });
+            }
+            if (specialEffect && specialEffect.frames <= 0) specialEffect = null;
+
             companion.shootTimer++;
-            if (selectedCompanion === 'dog' && companion.shootTimer >= 18) {
+            if (selectedCompanion === 'dog' && companion.shootTimer >= (companionUpgradeCollected ? 9 : 18)) {
                 companion.shootTimer = 0;
                 // Cyber Dog Autolocks nearby Oni
                 let closestEnemy = null;
@@ -813,6 +977,7 @@
                         vx: Math.cos(angle) * 11,
                         vy: Math.sin(angle) * 11,
                         isCompanion: true,
+                        damage: 2,
                         color: '#f59e0b',
                         radius: 4
                     });
@@ -826,6 +991,7 @@
                     y: companion.y,
                     vx: 0, vy: -13,
                     isCompanion: true,
+                    damage: companionUpgradeCollected ? 2 : 1,
                     color: '#10b981',
                     radius: 3.5
                 });
@@ -834,6 +1000,7 @@
                     y: companion.y,
                     vx: 0, vy: -13,
                     isCompanion: true,
+                    damage: companionUpgradeCollected ? 2 : 1,
                     color: '#10b981',
                     radius: 3.5
                 });
@@ -857,6 +1024,9 @@
                     isCompanion: true,
                     isPiercing: true,
                     isBeam: true,
+                    damage: companionUpgradeCollected ? 2 : 1,
+                    beamLength: companionUpgradeCollected ? 300 : 200,
+                    beamWidth: companionUpgradeCollected ? 14 : 10,
                     color: '#06b6d4',
                     radius: 6.5
                 });
@@ -993,8 +1163,8 @@
                     const dist = Math.hypot(b.x - e.x, b.y - e.y);
 
                     const hitByBeam = b.isBeam &&
-                        Math.abs(b.x - e.x) < e.radius + 5 &&
-                        Math.abs(b.y - e.y) < e.radius + 100;
+                        Math.abs(b.x - e.x) < e.radius + (b.beamWidth || 10) / 2 &&
+                        Math.abs(b.y - e.y) < e.radius + (b.beamLength || 200) / 2;
                     if (hitByBeam || (!b.isBeam && dist < e.radius + b.radius)) {
                         // Check 銀鬼 front shield (Shield blocks standard non-piercing bullets from front arc)
                         if (e.type === 'SILVER' && !b.isPiercing) {
@@ -1006,30 +1176,7 @@
                             }
                         }
 
-                        // Damage Enemy
-                        e.currentHp--;
-                        createExplosionParticles(b.x, b.y, e.color, 5);
-                        audioCtx.playHit();
-
-                        // Enemy Defeated (BULLET DEFEAT ONLY)
-                        if (e.currentHp <= 0) {
-                            score += e.score;
-                            kills++;
-                            hudScore.textContent = score.toLocaleString().padStart(6, '0');
-                            hudKills.textContent = kills;
-
-                            // 橙鬼 Cluster On Death Spurt
-                            if (e.type === 'ORANGE') {
-                                for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
-                                    enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 4, vy: Math.sin(a) * 4, color: '#f97316' });
-                                }
-                            }
-
-                            createExplosionParticles(e.x, e.y, e.color, 20);
-                            audioCtx.playExplosion(120);
-                            trySpawnItem(e.x, e.y);
-                            enemies.splice(j, 1);
-                        }
+                        damageEnemy(e, b.damage || 1, b.x, b.y);
 
                         if (!b.isPiercing) {
                             playerBullets.splice(i, 1);
@@ -1076,6 +1223,11 @@
                         player.weaponTimer = 400;
                     } else if (item.type === 'SHIELD') {
                         player.shield = true;
+                    } else if (item.type === 'COMPANION_UPGRADE' &&
+                        item.companion === selectedCompanion &&
+                        !companionUpgradeCollected) {
+                        companionUpgradeCollected = true;
+                        hudCompanionName.textContent += ' ✦強化';
                     }
                     items.splice(i, 1);
                     continue;
@@ -1124,6 +1276,12 @@
             // Clear Background
             ctx.fillStyle = '#020617';
             ctx.fillRect(0, 0, screenWidth, screenHeight);
+            ctx.save();
+            if (gameState === 'PLAYING' && specialEffect) {
+                const shakeStrength = specialEffect.type === 'pheasant' ? 4 : 9;
+                const shake = specialEffect.frames / specialEffect.duration * shakeStrength;
+                ctx.translate((Math.random() * 2 - 1) * shake, (Math.random() * 2 - 1) * shake);
+            }
 
             // Draw Stars Background
             ctx.fillStyle = '#ffffff';
@@ -1144,7 +1302,11 @@
                     ctx.arc(0, 0, item.radius, 0, Math.PI * 2);
                     if (item.type === 'HP') ctx.fillStyle = '#ef4444';
                     else if (item.type === 'WEAPON') ctx.fillStyle = '#f59e0b';
-                    else ctx.fillStyle = '#06b6d4';
+                    else if (item.type === 'SHIELD') ctx.fillStyle = '#06b6d4';
+                    else {
+                        const upgradeColors = { dog: '#f59e0b', monkey: '#10b981', pheasant: '#06b6d4' };
+                        ctx.fillStyle = upgradeColors[item.companion] || '#a855f7';
+                    }
                     ctx.fill();
                     ctx.strokeStyle = '#ffffff';
                     ctx.lineWidth = 2;
@@ -1154,7 +1316,10 @@
                     ctx.font = 'bold 10px sans-serif';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    const label = item.type === 'HP' ? '❤️' : item.type === 'WEAPON' ? '⚡' : '🛡️';
+                    const label = item.type === 'HP' ? '❤️' :
+                        item.type === 'WEAPON' ? '⚡' :
+                        item.type === 'SHIELD' ? '🛡️' :
+                        { dog: '🐕', monkey: '🐒', pheasant: '🐦' }[item.companion] || '専';
                     ctx.fillText(label, 0, 0);
                     ctx.restore();
                 });
@@ -1233,43 +1398,237 @@
                     ctx.restore();
                 });
 
+                if (specialEffect) {
+                    const progress = specialEffect.frames / specialEffect.duration;
+                    const effectColors = { dog: '#fbbf24', monkey: '#34d399', pheasant: '#67e8f9' };
+                    const effectNames = {
+                        dog: '全敵ロックオン',
+                        monkey: '敵弾消去・一斉攻撃',
+                        pheasant: '貫通フェザービーム'
+                    };
+                    const effectColor = effectColors[specialEffect.type];
+                    ctx.save();
+                    ctx.globalAlpha = progress * 0.12;
+                    ctx.fillStyle = effectColor;
+                    ctx.fillRect(0, 0, screenWidth, screenHeight);
+
+                    ctx.save();
+                    ctx.translate(screenWidth / 2, screenHeight / 2);
+                    ctx.rotate((1 - progress) * 0.18);
+                    ctx.globalAlpha = progress * 0.28;
+                    ctx.strokeStyle = effectColor;
+                    for (let ray = 0; ray < 24; ray++) {
+                        const angle = (ray / 24) * Math.PI * 2;
+                        const innerRadius = 70 + (ray % 3) * 18;
+                        const outerRadius = Math.hypot(screenWidth, screenHeight);
+                        ctx.lineWidth = ray % 3 === 0 ? 4 : 2;
+                        ctx.beginPath();
+                        ctx.moveTo(Math.cos(angle) * innerRadius, Math.sin(angle) * innerRadius);
+                        ctx.lineTo(Math.cos(angle) * outerRadius, Math.sin(angle) * outerRadius);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+
+                    if (specialEffect.type === 'pheasant') {
+                        const beamLength = Math.hypot(screenWidth, screenHeight) * 1.5;
+                        const beamOffset = (1 - progress) * 120;
+                        ctx.save();
+                        ctx.translate(specialEffect.x, specialEffect.y);
+                        ctx.rotate(specialEffect.angle);
+                        ctx.shadowColor = '#06b6d4';
+                        ctx.shadowBlur = 48;
+                        ctx.globalAlpha = progress * 0.52;
+                        ctx.fillStyle = '#06b6d4';
+                        ctx.fillRect(0, -78, beamLength, 156);
+                        ctx.globalAlpha = progress * 0.76;
+                        ctx.fillStyle = '#22d3ee';
+                        ctx.fillRect(0, -40, beamLength, 80);
+                        ctx.globalAlpha = progress;
+                        ctx.fillStyle = '#ecfeff';
+                        ctx.fillRect(0, -12, beamLength, 24);
+                        ctx.globalAlpha = progress * 0.65;
+                        ctx.fillStyle = '#ffffff';
+                        for (let distance = 80 + beamOffset; distance < beamLength; distance += 180) {
+                            ctx.fillRect(distance - 12, -84, 24, 168);
+                        }
+                        ctx.restore();
+                    } else if (specialEffect.type === 'monkey') {
+                        ctx.globalAlpha = progress * 0.42;
+                        ctx.fillStyle = '#10b981';
+                        ctx.fillRect(0, 0, screenWidth, screenHeight);
+                        ctx.globalAlpha = progress;
+                        ctx.strokeStyle = '#a7f3d0';
+                        ctx.lineWidth = 8;
+                        ctx.beginPath();
+                        ctx.arc(specialEffect.x, specialEffect.y, 36 + (1 - progress) * Math.hypot(screenWidth, screenHeight), 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.globalAlpha = progress * 0.8;
+                        ctx.strokeStyle = '#d1fae5';
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.arc(specialEffect.x, specialEffect.y, 18 + (1 - progress) * Math.hypot(screenWidth, screenHeight) * 0.72, 0, Math.PI * 2);
+                        ctx.stroke();
+                    } else {
+                        ctx.globalAlpha = progress;
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 3;
+                        specialEffect.targets.forEach(target => {
+                            ctx.beginPath();
+                            ctx.moveTo(specialEffect.originX, specialEffect.originY);
+                            ctx.lineTo(target.x, target.y);
+                            ctx.stroke();
+                            ctx.lineWidth = 5;
+                            ctx.beginPath();
+                            ctx.arc(target.x, target.y, 26 + (1 - progress) * 100, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.arc(target.x, target.y, 14 + (1 - progress) * 58, 0, Math.PI * 2);
+                            ctx.stroke();
+                        });
+                    }
+
+                    const bannerWidth = Math.min(320, screenWidth - 24);
+                    const bannerX = (screenWidth - bannerWidth) / 2;
+                    const bannerY = screenHeight * 0.28;
+                    ctx.globalAlpha = Math.min(1, progress * 4);
+                    ctx.shadowColor = effectColor;
+                    ctx.shadowBlur = 24;
+                    ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
+                    ctx.fillRect(bannerX, bannerY, bannerWidth, 68);
+                    ctx.strokeStyle = effectColor;
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(bannerX, bannerY, bannerWidth, 68);
+                    ctx.shadowBlur = 0;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 14px sans-serif';
+                    ctx.fillText('必殺技発動', screenWidth / 2, bannerY + 20);
+                    ctx.fillStyle = effectColor;
+                    ctx.font = 'bold 18px sans-serif';
+                    ctx.fillText(effectNames[specialEffect.type], screenWidth / 2, bannerY + 48);
+                    ctx.restore();
+                }
+
                 // Draw Companion Drone
                 ctx.save();
                 ctx.translate(companion.x, companion.y);
-                ctx.beginPath();
-                ctx.arc(0, 0, 10, 0, Math.PI * 2);
-                const companionColors = { 'dog': '#f59e0b', 'monkey': '#10b981', 'pheasant': '#06b6d4' };
-                ctx.fillStyle = companionColors[selectedCompanion];
-                ctx.fill();
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
+                if (selectedCompanion === 'pheasant') {
+                    ctx.shadowColor = '#06b6d4';
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.moveTo(-7, 3);
+                    ctx.lineTo(-20, 12);
+                    ctx.lineTo(-13, 1);
+                    ctx.lineTo(-21, -5);
+                    ctx.lineTo(-5, -2);
+                    ctx.closePath();
+                    ctx.fillStyle = '#0e7490';
+                    ctx.fill();
+                    ctx.strokeStyle = '#67e8f9';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
 
-                const icons = { 'dog': '🐕', 'monkey': '🐒', 'pheasant': '雉' };
-                ctx.font = '10px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(icons[selectedCompanion], 0, 0);
+                    ctx.beginPath();
+                    ctx.ellipse(-1, 1, 12, 7, -0.15, 0, Math.PI * 2);
+                    ctx.fillStyle = '#155e75';
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.ellipse(-1, 0, 7, 3.5, -0.2, 0, Math.PI * 2);
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(5, -2);
+                    ctx.quadraticCurveTo(8, -8, 8, -11);
+                    ctx.strokeStyle = '#06b6d4';
+                    ctx.lineWidth = 4;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(9, -12, 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#0891b2';
+                    ctx.fill();
+                    ctx.strokeStyle = '#67e8f9';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(12, -12);
+                    ctx.lineTo(18, -10);
+                    ctx.lineTo(12, -8);
+                    ctx.closePath();
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(10, -13, 0.8, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ecfeff';
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(7, -15);
+                    ctx.lineTo(8, -19);
+                    ctx.lineTo(10, -15);
+                    ctx.closePath();
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(-3, 7);
+                    ctx.lineTo(-4, 11);
+                    ctx.moveTo(3, 7);
+                    ctx.lineTo(4, 11);
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+                    const companionColors = { 'dog': '#f59e0b', 'monkey': '#10b981' };
+                    ctx.fillStyle = companionColors[selectedCompanion];
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    const icons = { 'dog': '🐕', 'monkey': '🐒' };
+                    ctx.font = '10px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(icons[selectedCompanion], 0, 0);
+                }
                 ctx.restore();
 
                 // Draw Player Bullets
                 playerBullets.forEach(b => {
                     if (b.isBeam) {
+                        const beamLength = b.beamLength || 200;
+                        const beamWidth = b.beamWidth || 10;
                         ctx.save();
                         ctx.shadowColor = b.color;
                         ctx.shadowBlur = 12;
                         ctx.fillStyle = b.color;
-                        ctx.fillRect(b.x - 5, b.y - 100, 10, 200);
+                        ctx.fillRect(b.x - beamWidth / 2, b.y - beamLength / 2, beamWidth, beamLength);
                         ctx.fillStyle = '#cffafe';
-                        ctx.fillRect(b.x - 2, b.y - 97, 4, 194);
+                        ctx.fillRect(b.x - beamWidth * 0.2, b.y - beamLength / 2 + 3, beamWidth * 0.4, beamLength - 6);
                         ctx.restore();
                         return;
                     }
 
+                    ctx.save();
+                    ctx.translate(b.x, b.y);
+                    ctx.rotate(Math.atan2(b.vy, b.vx));
+                    ctx.shadowColor = b.color;
+                    ctx.shadowBlur = 10;
                     ctx.beginPath();
-                    ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                    ctx.ellipse(0, 0, 9, Math.max(2.5, b.radius * 0.7), 0, 0, Math.PI * 2);
                     ctx.fillStyle = b.color;
                     ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.beginPath();
+                    ctx.ellipse(1, 0, 4, 1.3, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.restore();
                 });
 
                 // Draw Enemy Bullets
@@ -1329,6 +1688,7 @@
                 });
             }
 
+            ctx.restore();
             requestAnimationFrame(loop);
         }
 
@@ -1345,6 +1705,9 @@
                 startMatch(comp);
             });
         });
+
+        specialButton.addEventListener('pointerdown', e => e.stopPropagation());
+        specialButton.addEventListener('click', activateSpecialAttack);
 
         document.getElementById('btn-return-title').addEventListener('click', () => {
             returnToTitleScreen();
