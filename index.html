@@ -119,6 +119,7 @@
                 <span>[WASD / 矢印 / タッチドラッグ] 全方向移動</span>
                 <span class="text-pink-400 font-bold">[射撃方向] 常時前方(画面上部)固定</span>
                 <span>[クリック / Tap] 出撃</span>
+                <span>30秒ごとに15秒間、タレットまたは障害物が出現</span>
             </div>
         </div>
 
@@ -153,12 +154,11 @@
                     <div id="hud-score" class="text-2xl font-black text-white tracking-wide">000,000</div>
                     <div class="text-[10px] text-slate-400 mt-0.5">討伐数: <span id="hud-kills" class="text-slate-200 font-bold">0</span></div>
                     <div class="text-[10px] text-slate-400">経過時間: <span id="hud-time" class="text-slate-200 font-bold">00:00</span></div>
+                    <div class="text-[10px] text-slate-400">次のイベントまで: <span id="hud-next-event" class="text-amber-300 font-bold">30秒</span></div>
                 </div>
             </div>
 
-            <div id="hud-event" class="hidden absolute top-24 inset-x-0 mx-auto w-fit px-5 py-2 rounded-xl border border-rose-400/70 bg-rose-950/90 text-rose-200 font-black tracking-widest shadow-[0_0_24px_rgba(244,63,94,0.5)] animate-pulse">
-                🔥 紅蓮鬼襲来！
-            </div>
+            <div id="hud-event" class="hidden absolute top-24 inset-x-0 mx-auto w-fit px-5 py-2 rounded-xl border border-rose-400/70 bg-rose-950/90 text-rose-200 font-black tracking-widest shadow-[0_0_24px_rgba(244,63,94,0.5)] animate-pulse" aria-live="polite"></div>
 
             <!-- Gravity Field Proximity Indicator -->
             <div id="hud-warning" class="text-center transition-opacity duration-300 opacity-0 pointer-events-none mb-6">
@@ -216,48 +216,48 @@
                     <button id="btn-close-oni" class="text-slate-400 hover:text-white px-3 py-1 bg-slate-800 rounded-lg text-sm">✕ 閉じる</button>
                 </div>
                 <div class="p-6 overflow-y-auto custom-scroll space-y-4 text-sm text-slate-300">
-                    <p class="text-xs text-slate-400">全10種の敵鬼ユニット。直接接触はダメージのみで撃破不可。弾丸命中でのみ撃破可能。</p>
+                    <p class="text-xs text-slate-400">全10種の敵鬼ユニット。直接接触はダメージのみで撃破不可。弾丸命中でのみ撃破可能。各鬼は一定時間ごとに予告の後、固有の必殺弾を放つ。</p>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="bg-slate-950/60 p-3 rounded-xl border border-red-500/30">
                             <span class="text-red-400 font-bold">1. 赤鬼 (Akagukio - Scout)</span>
-                            <p class="text-xs text-slate-400 mt-1">弾幕を発射しない高機動突撃型。自機に向かって直接体当たりを仕掛けてくる。</p>
+                            <p class="text-xs text-slate-400 mt-1">通常は弾を撃たない突撃型。必殺技：自機を狙う3方向の集中弾。</p>
                         </div>
                         <div class="bg-slate-950/60 p-3 rounded-xl border border-blue-500/30">
                             <span class="text-blue-400 font-bold">2. 青鬼 (Aooki - Blaster)</span>
-                            <p class="text-xs text-slate-400 mt-1">標準型鬼兵器。自機を狙う単発プラズマ弾を定期射出。</p>
+                            <p class="text-xs text-slate-400 mt-1">標準型鬼兵器。自機を狙う単発プラズマ弾を定期射出。必殺技：5方向の集中弾。</p>
                         </div>
                         <div class="bg-slate-950/60 p-3 rounded-xl border border-amber-500/30">
                             <span class="text-amber-400 font-bold">3. 金鬼 (Kinoki - Heavy Tank)</span>
-                            <p class="text-xs text-slate-400 mt-1">重装甲タンク。速度は遅いが周囲に広範囲高破壊力弾を散布。</p>
+                            <p class="text-xs text-slate-400 mt-1">重装甲タンク。速度は遅いが周囲に広範囲高破壊力弾を散布。必殺技：12方向の全周弾。</p>
                         </div>
                         <div class="bg-slate-950/60 p-3 rounded-xl border border-emerald-500/30">
                             <span class="text-emerald-400 font-bold">4. 緑鬼 (Midorioki - Sniper)</span>
-                            <p class="text-xs text-slate-400 mt-1">遠距離スナイパー。高速な狙撃エネルギーボルトを正確に放つ。</p>
+                            <p class="text-xs text-slate-400 mt-1">遠距離スナイパー。高速な狙撃エネルギーボルトを正確に放つ。必殺技：大型の高速狙撃弾。</p>
                         </div>
                         <div class="bg-slate-950/60 p-3 rounded-xl border border-purple-500/30">
                             <span class="text-purple-400 font-bold">5. 紫鬼 (Murasakioki - Spreader)</span>
-                            <p class="text-xs text-slate-400 mt-1">扇状3方向拡散弾幕を掃射し、回避エリアを狭めてくる。</p>
+                            <p class="text-xs text-slate-400 mt-1">扇状3方向拡散弾幕を掃射し、回避エリアを狭めてくる。必殺技：広範囲の7方向弾。</p>
                         </div>
                         <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-300/30">
                             <span class="text-slate-200 font-bold">6. 白鬼 (Shirooki - Beam Striker)</span>
-                            <p class="text-xs text-slate-400 mt-1">照射ライン警告後に強力な高出力メガ光束レーザーを発射。</p>
+                            <p class="text-xs text-slate-400 mt-1">照射ライン警告後に強力な高出力メガ光束レーザーを発射。必殺技：並列3連弾。</p>
                         </div>
                         <div class="bg-slate-950/60 p-3 rounded-xl border border-cyan-300/30">
                             <span class="text-cyan-300 font-bold">7. 銀鬼 (Ginoki - Aegis Shield)</span>
-                            <p class="text-xs text-slate-400 mt-1">前面120度に実体弾幕を無効化する強力シールドを展開。（キジの貫通ビームで破断可能）</p>
+                            <p class="text-xs text-slate-400 mt-1">前面120度に実体弾幕を無効化するシールドを展開。（キジの貫通ビームで破断可能）必殺技：速度の異なる5方向弾。</p>
                         </div>
                         <div class="bg-slate-950/60 p-3 rounded-xl border border-orange-500/30">
                             <span class="text-orange-400 font-bold">8. 橙鬼 (Daidaoki - Cluster Reactor)</span>
-                            <p class="text-xs text-slate-400 mt-1">弾丸撃破時に8方向全周囲への破片クラスター弾を発射。</p>
+                            <p class="text-xs text-slate-400 mt-1">弾丸撃破時に8方向全周囲への破片クラスター弾を発射。必殺技：速度の異なる8方向弾。</p>
                         </div>
                         <div class="bg-slate-950/60 p-3 rounded-xl border border-zinc-500/50">
                             <span class="text-zinc-300 font-bold">9. 黒鬼 (Kurooki - Singularity Core)</span>
-                            <p class="text-xs text-slate-400 mt-1">半径620pxの超強力ブラックホール重力場を常時展開。強力な吸引力で自機を引き寄せる。</p>
+                            <p class="text-xs text-slate-400 mt-1">半径620pxの重力場で自機を引き寄せる。必殺技：自機方向を起点とした10方向弾。</p>
                         </div>
                         <div class="bg-slate-950/60 p-3 rounded-xl border border-rose-500/40">
                             <span class="text-rose-400 font-bold">10. 紅蓮鬼 (Gurenoki - Flare Destroyer)</span>
-                            <p class="text-xs text-slate-400 mt-1">ボス級高機動フラッグシップ。高密度フレア弾幕を連続全方位発射。</p>
+                            <p class="text-xs text-slate-400 mt-1">ボス級高機動フラッグシップ。高密度フレア弾幕を連続全方位発射。必殺技：二重の全周弾。</p>
                         </div>
                     </div>
                 </div>
@@ -272,14 +272,16 @@
                     <button id="btn-close-companion" class="text-slate-400 hover:text-white px-3 py-1 bg-slate-800 rounded-lg text-sm">✕ 閉じる</button>
                 </div>
                 <div class="p-6 overflow-y-auto custom-scroll space-y-6 text-sm text-slate-300">
+                    <p class="text-xs text-slate-400">鬼を5体撃破すると必殺技を発動できる。必殺技で撃破した鬼はゲージに加算されない。</p>
                     <div class="bg-slate-950/60 p-4 rounded-xl border border-amber-500/40">
                         <div class="flex items-center gap-3 mb-2">
                             <span class="text-2xl">🐕</span>
                             <h4 class="text-base font-bold text-amber-400">Cyber Dog (サイバー犬)</h4>
                         </div>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            全自動ロックオン索敵機能を持ち、死角の敵鬼へホーミング高周波弾を連射。専用アイテムで連射速度が上昇する。
+                            全自動ロックオン索敵機能を持ち、発射後も敵鬼を追尾する高周波弾を連射。標的を失うと別の敵を追い、専用アイテムで連射速度が上昇する。
                         </p>
+                        <p class="mt-2 text-xs text-amber-300 leading-relaxed">必殺技「全敵ロックオン」：すべての敵鬼を一斉攻撃する。</p>
                     </div>
 
                     <div class="bg-slate-950/60 p-4 rounded-xl border border-emerald-500/40">
@@ -290,6 +292,7 @@
                         <p class="text-xs text-slate-300 leading-relaxed">
                             前面にツインバルカン砲を展開。専用アイテムで威力が上昇し、磁力牽引フィールドで遠くのアイテムを吸い寄せる。
                         </p>
+                        <p class="mt-2 text-xs text-emerald-300 leading-relaxed">必殺技「敵弾消去・一斉攻撃」：敵弾を消し、すべての敵鬼を攻撃する。</p>
                     </div>
 
                     <div class="bg-slate-950/60 p-4 rounded-xl border border-cyan-500/40">
@@ -300,6 +303,7 @@
                         <p class="text-xs text-slate-300 leading-relaxed">
                             直線上のすべての敵鬼・銀鬼の盾を完全貫通する「フェザービーム」を前方へ定期照射。専用アイテムで威力と射程が上昇する。
                         </p>
+                        <p class="mt-2 text-xs text-cyan-300 leading-relaxed">必殺技「貫通フェザービーム」：お供に追従するビームを右から左へ回転させ、触れた敵鬼を攻撃する。</p>
                     </div>
                 </div>
             </div>
@@ -478,6 +482,7 @@
         const hudCompanionIcon = document.getElementById('hud-companion-icon');
         const hudCompanionName = document.getElementById('hud-companion-name');
         const hudTime = document.getElementById('hud-time');
+        const hudNextEvent = document.getElementById('hud-next-event');
         const hudEvent = document.getElementById('hud-event');
         const hudSpecialCount = document.getElementById('hud-special-count');
         const hudSpecialFill = document.getElementById('hud-special-fill');
@@ -501,6 +506,7 @@
         let iFrame = 0;
         let gameStartedAt = 0;
         let nextTimedEventSeconds = 30;
+        let fieldEvent = null;
 
         // Key states
         const keys = {};
@@ -586,7 +592,7 @@
         // Enemy Spawner
         let spawnTimer = 0;
         function spawnEnemies(spec = null) {
-            if (enemies.length >= 14) return false;
+            if (enemies.length >= 8) return false;
             
             // Use an explicit type for timed events; otherwise choose randomly.
             const enemySpec = spec || ENEMY_SPECS[Math.floor(Math.random() * ENEMY_SPECS.length)];
@@ -608,9 +614,11 @@
                 y: sy,
                 currentHp: enemySpec.hp,
                 maxHp: enemySpec.hp,
-                vx: (Math.random() - 0.5) * 1.5,
+                vx: sx < 0 ? 1 : sx > screenWidth ? -1 : (Math.random() - 0.5) * 1.5,
                 vy: Math.random() * 1.2 + 0.8,
                 shootTimer: Math.random() * 60,
+                specialTimer: 360 + Math.floor(Math.random() * 180),
+                specialWarning: 0,
                 beamState: 0, // For White Oni beam warning
                 beamTimer: 0,
                 angle: Math.random() * Math.PI * 2
@@ -634,7 +642,9 @@
             iFrame = 0;
             gameStartedAt = performance.now();
             nextTimedEventSeconds = 30;
+            fieldEvent = null;
             hudTime.textContent = '00:00';
+            hudNextEvent.textContent = '30秒';
             hudEvent.classList.add('hidden');
 
             player.x = screenWidth / 2;
@@ -671,6 +681,8 @@
         // TRIGGER GAME OVER
         function triggerGameOver() {
             gameState = 'GAMEOVER';
+            fieldEvent = null;
+            hudEvent.classList.add('hidden');
             audioCtx.stopGravityHum();
             audioCtx.playExplosion(160);
 
@@ -701,6 +713,8 @@
             playerHp = 5;
             specialGauge = 0;
             specialEffect = null;
+            fieldEvent = null;
+            hudEvent.classList.add('hidden');
             renderSpecialGauge();
 
             enemies = [];
@@ -841,6 +855,131 @@
             }
         }
 
+        function fireEnemySpecial(enemy) {
+            const aim = Math.atan2(player.y - enemy.y, player.x - enemy.x);
+            const fire = (angle, speed, radius = 5, sideOffset = 0) => {
+                enemyBullets.push({
+                    x: enemy.x - Math.sin(angle) * sideOffset,
+                    y: enemy.y + Math.cos(angle) * sideOffset,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: enemy.color,
+                    radius,
+                    isSpecial: true
+                });
+            };
+            const fan = (offsets, speed) => offsets.forEach(offset => fire(aim + offset, speed));
+            const ring = (count, start, speed) => {
+                for (let i = 0; i < count; i++) fire(start + i * Math.PI * 2 / count, speed);
+            };
+
+            switch (enemy.type) {
+                case 'RED':
+                    fan([-0.12, 0, 0.12], 6.5);
+                    break;
+                case 'BLUE':
+                    fan([-0.36, -0.18, 0, 0.18, 0.36], 5.5);
+                    break;
+                case 'GOLD':
+                    ring(12, 0, 3.5);
+                    break;
+                case 'GREEN':
+                    fire(aim, 9, 8);
+                    break;
+                case 'PURPLE':
+                    fan([-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9], 5);
+                    break;
+                case 'WHITE':
+                    [-24, 0, 24].forEach(offset => fire(aim, 6, 5, offset));
+                    break;
+                case 'SILVER':
+                    [-0.5, -0.25, 0, 0.25, 0.5].forEach((offset, i) => fire(aim + offset, i % 2 === 0 ? 6.5 : 4));
+                    break;
+                case 'ORANGE':
+                    for (let i = 0; i < 8; i++) fire(i * Math.PI / 4, i % 2 === 0 ? 6 : 3.5);
+                    break;
+                case 'BLACK':
+                    ring(10, aim, 4.5);
+                    break;
+                case 'CRIMSON':
+                    ring(8, 0, 3.5);
+                    ring(8, Math.PI / 8, 6);
+                    break;
+            }
+        }
+
+        function forEachEventTurret(callback) {
+            for (let i = 0; i < 10; i++) {
+                const y = screenHeight * (i + 0.5) / 10;
+                callback(20, y);
+                callback(screenWidth - 20, y);
+            }
+        }
+
+        function updateFieldEvent(now) {
+            const elapsedSeconds = Math.floor((now - gameStartedAt) / 1000);
+            const minutes = Math.floor(elapsedSeconds / 60);
+            hudTime.textContent = `${String(minutes).padStart(2, '0')}:${String(elapsedSeconds % 60).padStart(2, '0')}`;
+
+            if (fieldEvent && now >= fieldEvent.endAt) {
+                fieldEvent = null;
+                hudEvent.classList.add('hidden');
+            }
+
+            if (elapsedSeconds >= nextTimedEventSeconds) {
+                const eventStartSeconds = Math.floor(elapsedSeconds / 30) * 30;
+                nextTimedEventSeconds = eventStartSeconds + 30;
+                const startAt = gameStartedAt + eventStartSeconds * 1000;
+                if (now < startAt + 15000) {
+                    fieldEvent = {
+                        type: Math.random() < 0.5 ? 'turrets' : 'obstacle',
+                        startAt,
+                        endAt: startAt + 15000,
+                        nextShotAt: now + 1200
+                    };
+                    hudEvent.classList.remove('hidden');
+                }
+            }
+
+            hudNextEvent.textContent = `${nextTimedEventSeconds - elapsedSeconds}秒`;
+            if (!fieldEvent) return;
+
+            const remaining = Math.ceil((fieldEvent.endAt - now) / 1000);
+            const eventName = fieldEvent.type === 'turrets' ? '自動砲台出現' : '横断障害物出現';
+            hudEvent.textContent = `⚠ ${eventName}！ あと${remaining}秒`;
+
+            if (fieldEvent.type === 'turrets') {
+                if (now >= fieldEvent.nextShotAt) {
+                    forEachEventTurret((x, y) => {
+                        const angle = Math.atan2(player.y - y, player.x - x);
+                        enemyBullets.push({ x, y, vx: Math.cos(angle) * 4.5, vy: Math.sin(angle) * 4.5, color: '#fb7185' });
+                    });
+                    fieldEvent.nextShotAt = now + 1200;
+                }
+            } else {
+                const width = 120;
+                const height = 28;
+                fieldEvent.x = ((now - fieldEvent.startAt) * 0.2) % (screenWidth + width) - width;
+                fieldEvent.y = screenHeight * 0.55 - height / 2;
+                const closestX = Math.max(fieldEvent.x, Math.min(player.x, fieldEvent.x + width));
+                const closestY = Math.max(fieldEvent.y, Math.min(player.y, fieldEvent.y + height));
+                if (Math.hypot(player.x - closestX, player.y - closestY) < player.radius) damagePlayer();
+            }
+        }
+
+        function findClosestEnemy(x, y) {
+            let closestEnemy = null;
+            let minDist = Infinity;
+            enemies.forEach(enemy => {
+                const dist = Math.hypot(enemy.x - x, enemy.y - y);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closestEnemy = enemy;
+                }
+            });
+            return closestEnemy;
+        }
+
         // UPDATE GAME LOGIC
         function update() {
             // Update Stars Background
@@ -946,21 +1085,13 @@
                     }
                 });
             }
-            if (specialEffect && specialEffect.frames <= 0) specialEffect = null;
+            if (specialEffect && --specialEffect.frames <= 0) specialEffect = null;
 
             companion.shootTimer++;
             if (selectedCompanion === 'dog' && companion.shootTimer >= (companionUpgradeCollected ? 9 : 18)) {
                 companion.shootTimer = 0;
                 // Cyber Dog Autolocks nearby Oni
-                let closestEnemy = null;
-                let minDist = 9999;
-                enemies.forEach(e => {
-                    const dist = Math.hypot(e.x - companion.x, e.y - companion.y);
-                    if (dist < minDist) {
-                        minDist = dist;
-                        closestEnemy = e;
-                    }
-                });
+                const closestEnemy = findClosestEnemy(companion.x, companion.y);
 
                 if (closestEnemy) {
                     const angle = Math.atan2(closestEnemy.y - companion.y, closestEnemy.x - companion.x);
@@ -970,6 +1101,8 @@
                         vx: Math.cos(angle) * 11,
                         vy: Math.sin(angle) * 11,
                         isCompanion: true,
+                        isHoming: true,
+                        target: closestEnemy,
                         damage: 2,
                         color: '#f59e0b',
                         radius: 4
@@ -1059,14 +1192,29 @@
                 hudWarning.classList.add('opacity-0');
             }
 
+            updateFieldEvent(performance.now());
+            if (gameState !== 'PLAYING') return;
+
             // UPDATE ENEMIES
             enemies.forEach(e => {
                 e.x += e.vx;
                 e.y += e.vy;
 
                 // Screen bounce for horizontal movements
-                if (e.x < e.radius || e.x > screenWidth - e.radius) e.vx *= -1;
+                if ((e.x < e.radius && e.vx < 0) || (e.x > screenWidth - e.radius && e.vx > 0)) e.vx *= -1;
                 if (e.y > screenHeight + 80) e.y = -40;
+
+                if (e.x >= 0 && e.x <= screenWidth && e.y >= 0 && e.y <= screenHeight) {
+                    if (e.specialWarning > 0) {
+                        e.specialWarning--;
+                        if (e.specialWarning === 0) {
+                            fireEnemySpecial(e);
+                            e.specialTimer = 360 + Math.floor(Math.random() * 180);
+                        }
+                    } else if (--e.specialTimer <= 0) {
+                        e.specialWarning = 90;
+                    }
+                }
 
                 // Enemy Shooting Behaviors
                 e.shootTimer++;
@@ -1140,6 +1288,18 @@
             // UPDATE PLAYER BULLETS
             for (let i = playerBullets.length - 1; i >= 0; i--) {
                 const b = playerBullets[i];
+                if (b.isHoming) {
+                    if (!enemies.includes(b.target)) b.target = findClosestEnemy(b.x, b.y);
+                    if (b.target) {
+                        const currentAngle = Math.atan2(b.vy, b.vx);
+                        const targetAngle = Math.atan2(b.target.y - b.y, b.target.x - b.x);
+                        const angleDifference = Math.atan2(Math.sin(targetAngle - currentAngle), Math.cos(targetAngle - currentAngle));
+                        const angle = currentAngle + Math.max(-0.14, Math.min(0.14, angleDifference));
+                        const speed = Math.hypot(b.vx, b.vy);
+                        b.vx = Math.cos(angle) * speed;
+                        b.vy = Math.sin(angle) * speed;
+                    }
+                }
                 b.x += b.vx;
                 b.y += b.vy;
 
@@ -1194,7 +1354,7 @@
 
                 // Hit Player Check
                 const dist = Math.hypot(player.x - eb.x, player.y - eb.y);
-                if (dist < player.radius + 4) {
+                if (dist < player.radius + (eb.radius || 4)) {
                     damagePlayer();
                     enemyBullets.splice(i, 1);
                 }
@@ -1287,6 +1447,39 @@
             ctx.globalAlpha = 1.0;
 
             if (gameState === 'PLAYING') {
+                if (fieldEvent) {
+                    ctx.save();
+                    if (fieldEvent.type === 'turrets') {
+                        forEachEventTurret((x, y) => {
+                            const radius = Math.min(14, screenHeight / 24);
+                            ctx.save();
+                            ctx.translate(x, y);
+                            ctx.rotate(Math.atan2(player.y - y, player.x - x));
+                            ctx.fillStyle = '#fb7185';
+                            ctx.fillRect(0, -radius * 2 / 7, radius * 25 / 14, radius * 4 / 7);
+                            ctx.beginPath();
+                            ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                            ctx.fillStyle = '#881337';
+                            ctx.fill();
+                            ctx.strokeStyle = '#fda4af';
+                            ctx.lineWidth = 3;
+                            ctx.stroke();
+                            ctx.restore();
+                        });
+                    } else {
+                        ctx.fillStyle = '#f97316';
+                        ctx.fillRect(fieldEvent.x, fieldEvent.y, 120, 28);
+                        ctx.strokeStyle = '#fef08a';
+                        ctx.lineWidth = 3;
+                        ctx.strokeRect(fieldEvent.x, fieldEvent.y, 120, 28);
+                        ctx.fillStyle = '#431407';
+                        for (let x = 10; x < 120; x += 24) {
+                            ctx.fillRect(fieldEvent.x + x, fieldEvent.y + 5, 12, 18);
+                        }
+                    }
+                    ctx.restore();
+                }
+
                 // Draw Items
                 items.forEach(item => {
                     ctx.save();
@@ -1321,6 +1514,22 @@
                 enemies.forEach(e => {
                     ctx.save();
                     ctx.translate(e.x, e.y);
+
+                    if (e.specialWarning > 0) {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, e.radius + 14 + Math.sin(e.specialWarning * 0.2) * 4, 0, Math.PI * 2);
+                        ctx.strokeStyle = '#fef08a';
+                        ctx.lineWidth = 3;
+                        ctx.stroke();
+                        ctx.font = 'bold 12px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'bottom';
+                        ctx.lineWidth = 4;
+                        ctx.strokeStyle = '#450a0a';
+                        ctx.strokeText('必殺予告!', 0, -e.radius - 19);
+                        ctx.fillStyle = '#fef08a';
+                        ctx.fillText('必殺予告!', 0, -e.radius - 19);
+                    }
 
                     // 黒鬼 Gravity Radius Visualizer (620px)
                     if (e.type === 'BLACK') {
@@ -1627,9 +1836,14 @@
                 // Draw Enemy Bullets
                 enemyBullets.forEach(eb => {
                     ctx.beginPath();
-                    ctx.arc(eb.x, eb.y, 4, 0, Math.PI * 2);
+                    ctx.arc(eb.x, eb.y, eb.radius || 4, 0, Math.PI * 2);
                     ctx.fillStyle = eb.color;
                     ctx.fill();
+                    if (eb.isSpecial) {
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                    }
                 });
 
                 // Draw Player Ship (FIXED ORIENTATION: FACING STRAIGHT UPWARDS)
