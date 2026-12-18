@@ -1418,7 +1418,14 @@
             // UPDATE ENEMY BULLETS
             for (let i = enemyBullets.length - 1; i >= 0; i--) {
                 const eb = enemyBullets[i];
-                if (eb.isHoming) {
+                if (eb.isStealthShot) {
+                    const dx = player.x - eb.x;
+                    const dy = player.y - eb.y;
+                    const distance = Math.hypot(dx, dy);
+                    const step = Math.min(EVENT_STEALTH_BULLET_SPEED, distance);
+                    eb.vx = distance > 0 ? dx / distance * step : 0;
+                    eb.vy = distance > 0 ? dy / distance * step : 0;
+                } else if (eb.isHoming) {
                     steerBulletTowards(eb, player.x, player.y, 0.025);
                 }
                 if (eb.isStealthShot) {
