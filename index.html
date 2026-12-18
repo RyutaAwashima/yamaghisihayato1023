@@ -119,7 +119,8 @@
                 <span>[WASD / 矢印 / タッチドラッグ] 全方向移動</span>
                 <span class="text-pink-400 font-bold">[射撃方向] 常時前方(画面上部)固定</span>
                 <span>[クリック / Tap] 出撃</span>
-                <span>30秒ごとに15秒間、タレットまたは障害物が出現</span>
+                <span>タレット・障害物・ステルス機のイベントが15秒間発生、終了15秒後に次のイベント</span>
+                <span>ステルス機の追尾弾は徐々に大きくなり、爆発に当たるとダメージ</span>
             </div>
         </div>
 
@@ -154,7 +155,7 @@
                     <div id="hud-score" class="text-2xl font-black text-white tracking-wide">000,000</div>
                     <div class="text-[10px] text-slate-400 mt-0.5">討伐数: <span id="hud-kills" class="text-slate-200 font-bold">0</span></div>
                     <div class="text-[10px] text-slate-400">経過時間: <span id="hud-time" class="text-slate-200 font-bold">00:00</span></div>
-                    <div class="text-[10px] text-slate-400">次のイベントまで: <span id="hud-next-event" class="text-amber-300 font-bold">30秒</span></div>
+                    <div class="text-[10px] text-slate-400">次のイベントまで: <span id="hud-next-event" class="text-amber-300 font-bold">15秒</span></div>
                 </div>
             </div>
 
@@ -505,7 +506,9 @@
         let specialEffect = null;
         let iFrame = 0;
         let gameStartedAt = 0;
-        let nextTimedEventSeconds = 30;
+        const TIMED_EVENT_INTERVAL_SECONDS = 15;
+        const TIMED_EVENT_DURATION_SECONDS = 15;
+        let nextTimedEventSeconds = TIMED_EVENT_INTERVAL_SECONDS;
         let fieldEvent = null;
 
         // Key states
@@ -563,6 +566,7 @@
         // Arrays
         let playerBullets = [];
         let enemyBullets = [];
+        let stealthExplosions = [];
         let enemies = [];
         let items = [];
         let particles = [];
@@ -592,7 +596,7 @@
         // Enemy Spawner
         let spawnTimer = 0;
         function spawnEnemies(spec = null) {
-            if (enemies.length >= 8) return false;
+            if (enemies.length >= 5) return false;
             
             // Use an explicit type for timed events; otherwise choose randomly.
             const enemySpec = spec || ENEMY_SPECS[Math.floor(Math.random() * ENEMY_SPECS.length)];
@@ -641,10 +645,10 @@
             specialEffect = null;
             iFrame = 0;
             gameStartedAt = performance.now();
-            nextTimedEventSeconds = 30;
+            nextTimedEventSeconds = TIMED_EVENT_INTERVAL_SECONDS;
             fieldEvent = null;
             hudTime.textContent = '00:00';
-            hudNextEvent.textContent = '30秒';
+            hudNextEvent.textContent = `${TIMED_EVENT_INTERVAL_SECONDS}秒`;
             hudEvent.classList.add('hidden');
 
             player.x = screenWidth / 2;
@@ -658,6 +662,7 @@
             enemies = [];
             playerBullets = [];
             enemyBullets = [];
+            stealthExplosions = [];
             items = [];
             particles = [];
 
@@ -720,6 +725,7 @@
             enemies = [];
             playerBullets = [];
             enemyBullets = [];
+            stealthExplosions = [];
             items = [];
             particles = [];
 
@@ -908,6 +914,18 @@
             }
         }
 
+        const EVENT_TURRET_SHOT_INTERVAL = 2000;
+        const EVENT_OBSTACLE_SPAWN_INTERVAL = 1500;
+        const EVENT_STEALTH_SHOT_INTERVAL = 2000;
+        const EVENT_STEALTH_BULLET_SPEED = 5;
+        const STEALTH_BULLET_MIN_GROWTH_DISTANCE = 384;
+        const STEALTH_BULLET_START_RADIUS = 5;
+        const STEALTH_BULLET_MAX_RADIUS = 18;
+        const EVENT_STEALTH_MOVE_SPEED = 0.08;
+        const STEALTH_EXPLOSION_RADIUS = 60;
+        const STEALTH_EXPLOSION_FRAMES = 20;
+        const FIELD_EVENT_TYPES = ['turrets', 'obstacle', 'stealth'];
+
         function forEachEventTurret(callback) {
             for (let i = 0; i < 10; i++) {
                 const y = screenHeight * (i + 0.5) / 10;
@@ -927,25 +945,39 @@
             }
 
             if (elapsedSeconds >= nextTimedEventSeconds) {
-                const eventStartSeconds = Math.floor(elapsedSeconds / 30) * 30;
-                nextTimedEventSeconds = eventStartSeconds + 30;
+                const cycleSeconds = TIMED_EVENT_DURATION_SECONDS + TIMED_EVENT_INTERVAL_SECONDS;
+                const eventStartSeconds = TIMED_EVENT_INTERVAL_SECONDS +
+                    Math.floor((elapsedSeconds - TIMED_EVENT_INTERVAL_SECONDS) / cycleSeconds) * cycleSeconds;
+                nextTimedEventSeconds = eventStartSeconds + cycleSeconds;
                 const startAt = gameStartedAt + eventStartSeconds * 1000;
-                if (now < startAt + 15000) {
+                if (now < startAt + TIMED_EVENT_DURATION_SECONDS * 1000) {
                     fieldEvent = {
-                        type: Math.random() < 0.5 ? 'turrets' : 'obstacle',
+                        type: FIELD_EVENT_TYPES[Math.floor(Math.random() * FIELD_EVENT_TYPES.length)],
                         startAt,
-                        endAt: startAt + 15000,
-                        nextShotAt: now + 1200
+                        endAt: startAt + TIMED_EVENT_DURATION_SECONDS * 1000,
+                        nextShotAt: now + EVENT_TURRET_SHOT_INTERVAL
                     };
+                    if (fieldEvent.type === 'obstacle') {
+                        fieldEvent.obstacles = [];
+                        fieldEvent.nextObstacleAt = startAt;
+                    } else if (fieldEvent.type === 'stealth') {
+                        fieldEvent.x = screenWidth * (0.2 + Math.random() * 0.6);
+                        fieldEvent.y = screenHeight * (0.22 + Math.random() * 0.08);
+                        fieldEvent.lastMoveAt = now;
+                        fieldEvent.nextShotAt = now + EVENT_STEALTH_SHOT_INTERVAL;
+                    }
                     hudEvent.classList.remove('hidden');
                 }
             }
 
-            hudNextEvent.textContent = `${nextTimedEventSeconds - elapsedSeconds}秒`;
+            hudNextEvent.textContent = fieldEvent
+                ? `終了後${TIMED_EVENT_INTERVAL_SECONDS}秒`
+                : `${nextTimedEventSeconds - elapsedSeconds}秒`;
             if (!fieldEvent) return;
 
             const remaining = Math.ceil((fieldEvent.endAt - now) / 1000);
-            const eventName = fieldEvent.type === 'turrets' ? '自動砲台出現' : '横断障害物出現';
+            const eventNames = { turrets: '自動砲台出現', obstacle: '横断障害物出現', stealth: 'ステルス機出現' };
+            const eventName = eventNames[fieldEvent.type];
             hudEvent.textContent = `⚠ ${eventName}！ あと${remaining}秒`;
 
             if (fieldEvent.type === 'turrets') {
@@ -954,17 +986,65 @@
                         const angle = Math.atan2(player.y - y, player.x - x);
                         enemyBullets.push({ x, y, vx: Math.cos(angle) * 4.5, vy: Math.sin(angle) * 4.5, color: '#fb7185' });
                     });
-                    fieldEvent.nextShotAt = now + 1200;
+                    fieldEvent.nextShotAt = now + EVENT_TURRET_SHOT_INTERVAL;
+                }
+            } else if (fieldEvent.type === 'stealth') {
+                fieldEvent.x = Math.max(0, Math.min(screenWidth, fieldEvent.x));
+                fieldEvent.y = Math.max(0, Math.min(screenHeight, fieldEvent.y));
+                const dx = player.x - fieldEvent.x;
+                const dy = player.y - fieldEvent.y;
+                const distance = Math.hypot(dx, dy);
+                const elapsed = Math.min(Math.max(0, now - fieldEvent.lastMoveAt), 100);
+                fieldEvent.lastMoveAt = now;
+                if (distance > 0) {
+                    const step = Math.min(distance, elapsed * EVENT_STEALTH_MOVE_SPEED);
+                    fieldEvent.x += dx / distance * step;
+                    fieldEvent.y += dy / distance * step;
+                }
+                if (now >= fieldEvent.nextShotAt) {
+                    enemyBullets.push({
+                        x: fieldEvent.x, y: fieldEvent.y + 14,
+                        vx: 0, vy: EVENT_STEALTH_BULLET_SPEED, radius: STEALTH_BULLET_START_RADIUS, color: '#fb7185',
+                        isHoming: true, isStealthShot: true, ageFrames: 0,
+                        growthFrames: Math.ceil(Math.max(STEALTH_BULLET_MIN_GROWTH_DISTANCE, screenHeight * 0.65) / EVENT_STEALTH_BULLET_SPEED)
+                    });
+                    fieldEvent.nextShotAt = now + EVENT_STEALTH_SHOT_INTERVAL;
                 }
             } else {
                 const width = 120;
                 const height = 28;
-                fieldEvent.x = ((now - fieldEvent.startAt) * 0.2) % (screenWidth + width) - width;
-                fieldEvent.y = screenHeight * 0.55 - height / 2;
-                const closestX = Math.max(fieldEvent.x, Math.min(player.x, fieldEvent.x + width));
-                const closestY = Math.max(fieldEvent.y, Math.min(player.y, fieldEvent.y + height));
-                if (Math.hypot(player.x - closestX, player.y - closestY) < player.radius) damagePlayer();
+                while (fieldEvent.nextObstacleAt <= now) {
+                    fieldEvent.obstacles.push({
+                        startAt: fieldEvent.nextObstacleAt,
+                        yRatio: Math.random(),
+                        direction: Math.random() < 0.5 ? 1 : -1
+                    });
+                    fieldEvent.nextObstacleAt += EVENT_OBSTACLE_SPAWN_INTERVAL;
+                }
+                for (let i = fieldEvent.obstacles.length - 1; i >= 0; i--) {
+                    const obstacle = fieldEvent.obstacles[i];
+                    const distance = (now - obstacle.startAt) * 0.2;
+                    if (distance >= screenWidth + width) {
+                        fieldEvent.obstacles.splice(i, 1);
+                        continue;
+                    }
+                    obstacle.x = obstacle.direction === 1 ? distance - width : screenWidth - distance;
+                    obstacle.y = obstacle.yRatio * Math.max(0, screenHeight - height);
+                    const closestX = Math.max(obstacle.x, Math.min(player.x, obstacle.x + width));
+                    const closestY = Math.max(obstacle.y, Math.min(player.y, obstacle.y + height));
+                    if (Math.hypot(player.x - closestX, player.y - closestY) < player.radius) damagePlayer();
+                }
             }
+        }
+
+        function steerBulletTowards(bullet, targetX, targetY, maxTurn) {
+            const currentAngle = Math.atan2(bullet.vy, bullet.vx);
+            const targetAngle = Math.atan2(targetY - bullet.y, targetX - bullet.x);
+            const angleDifference = Math.atan2(Math.sin(targetAngle - currentAngle), Math.cos(targetAngle - currentAngle));
+            const angle = currentAngle + Math.max(-maxTurn, Math.min(maxTurn, angleDifference));
+            const speed = Math.hypot(bullet.vx, bullet.vy);
+            bullet.vx = Math.cos(angle) * speed;
+            bullet.vy = Math.sin(angle) * speed;
         }
 
         function findClosestEnemy(x, y) {
@@ -1291,13 +1371,7 @@
                 if (b.isHoming) {
                     if (!enemies.includes(b.target)) b.target = findClosestEnemy(b.x, b.y);
                     if (b.target) {
-                        const currentAngle = Math.atan2(b.vy, b.vx);
-                        const targetAngle = Math.atan2(b.target.y - b.y, b.target.x - b.x);
-                        const angleDifference = Math.atan2(Math.sin(targetAngle - currentAngle), Math.cos(targetAngle - currentAngle));
-                        const angle = currentAngle + Math.max(-0.14, Math.min(0.14, angleDifference));
-                        const speed = Math.hypot(b.vx, b.vy);
-                        b.vx = Math.cos(angle) * speed;
-                        b.vy = Math.sin(angle) * speed;
+                        steerBulletTowards(b, b.target.x, b.target.y, 0.14);
                     }
                 }
                 b.x += b.vx;
@@ -1344,11 +1418,30 @@
             // UPDATE ENEMY BULLETS
             for (let i = enemyBullets.length - 1; i >= 0; i--) {
                 const eb = enemyBullets[i];
+                if (eb.isHoming) {
+                    steerBulletTowards(eb, player.x, player.y, 0.025);
+                }
+                if (eb.isStealthShot) {
+                    eb.ageFrames++;
+                    eb.radius = STEALTH_BULLET_START_RADIUS +
+                        (STEALTH_BULLET_MAX_RADIUS - STEALTH_BULLET_START_RADIUS) * Math.min(1, eb.ageFrames / eb.growthFrames);
+                }
                 eb.x += eb.vx;
                 eb.y += eb.vy;
 
                 if (eb.x < 0 || eb.x > screenWidth || eb.y < 0 || eb.y > screenHeight) {
                     enemyBullets.splice(i, 1);
+                    continue;
+                }
+
+                if (eb.isStealthShot) {
+                    if (eb.ageFrames >= eb.growthFrames) {
+                        stealthExplosions.push({ x: eb.x, y: eb.y, frames: 0, hitPlayer: false });
+                        createExplosionParticles(eb.x, eb.y, '#fb7185', 20);
+                        createExplosionParticles(eb.x, eb.y, '#fbbf24', 12);
+                        audioCtx.playExplosion(130);
+                        enemyBullets.splice(i, 1);
+                    }
                     continue;
                 }
 
@@ -1358,6 +1451,17 @@
                     damagePlayer();
                     enemyBullets.splice(i, 1);
                 }
+            }
+
+            for (let i = stealthExplosions.length - 1; i >= 0; i--) {
+                const explosion = stealthExplosions[i];
+                explosion.frames++;
+                const radius = STEALTH_EXPLOSION_RADIUS * explosion.frames / STEALTH_EXPLOSION_FRAMES;
+                if (!explosion.hitPlayer && Math.hypot(player.x - explosion.x, player.y - explosion.y) < player.radius + radius) {
+                    explosion.hitPlayer = true;
+                    damagePlayer();
+                }
+                if (explosion.frames >= STEALTH_EXPLOSION_FRAMES) stealthExplosions.splice(i, 1);
             }
 
             // UPDATE ITEMS
@@ -1466,16 +1570,73 @@
                             ctx.stroke();
                             ctx.restore();
                         });
+                    } else if (fieldEvent.type === 'stealth') {
+                        ctx.translate(fieldEvent.x, fieldEvent.y);
+                        ctx.beginPath();
+                        ctx.moveTo(0, 17);
+                        ctx.lineTo(-14, 8);
+                        ctx.lineTo(-34, 5);
+                        ctx.lineTo(-16, -12);
+                        ctx.lineTo(-7, -9);
+                        ctx.lineTo(0, -16);
+                        ctx.lineTo(7, -9);
+                        ctx.lineTo(16, -12);
+                        ctx.lineTo(34, 5);
+                        ctx.lineTo(14, 8);
+                        ctx.closePath();
+                        ctx.fillStyle = '#334155';
+                        ctx.fill();
+                        ctx.strokeStyle = '#94a3b8';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(0, -10);
+                        ctx.lineTo(-5, 2);
+                        ctx.lineTo(0, 8);
+                        ctx.lineTo(5, 2);
+                        ctx.closePath();
+                        ctx.fillStyle = '#67e8f9';
+                        ctx.fill();
                     } else {
-                        ctx.fillStyle = '#f97316';
-                        ctx.fillRect(fieldEvent.x, fieldEvent.y, 120, 28);
-                        ctx.strokeStyle = '#fef08a';
-                        ctx.lineWidth = 3;
-                        ctx.strokeRect(fieldEvent.x, fieldEvent.y, 120, 28);
-                        ctx.fillStyle = '#431407';
-                        for (let x = 10; x < 120; x += 24) {
-                            ctx.fillRect(fieldEvent.x + x, fieldEvent.y + 5, 12, 18);
-                        }
+                        fieldEvent.obstacles.forEach(obstacle => {
+                            ctx.save();
+                            ctx.translate(obstacle.x, obstacle.y);
+                            if (obstacle.direction === -1) {
+                                ctx.translate(120, 0);
+                                ctx.scale(-1, 1);
+                            }
+                            ctx.beginPath();
+                            ctx.moveTo(2, 5);
+                            ctx.lineTo(27, 8);
+                            ctx.lineTo(40, 2);
+                            ctx.lineTo(84, 2);
+                            ctx.lineTo(118, 14);
+                            ctx.lineTo(84, 26);
+                            ctx.lineTo(40, 26);
+                            ctx.lineTo(27, 20);
+                            ctx.lineTo(2, 23);
+                            ctx.lineTo(12, 14);
+                            ctx.closePath();
+                            ctx.fillStyle = '#f97316';
+                            ctx.fill();
+                            ctx.strokeStyle = '#fef08a';
+                            ctx.lineWidth = 2;
+                            ctx.stroke();
+                            ctx.beginPath();
+                            ctx.moveTo(48, 7);
+                            ctx.lineTo(78, 7);
+                            ctx.lineTo(95, 14);
+                            ctx.lineTo(78, 21);
+                            ctx.lineTo(48, 21);
+                            ctx.closePath();
+                            ctx.fillStyle = '#38bdf8';
+                            ctx.fill();
+                            ctx.strokeStyle = '#e0f2fe';
+                            ctx.stroke();
+                            ctx.fillStyle = '#431407';
+                            ctx.fillRect(22, 11, 14, 6);
+                            ctx.restore();
+                        });
                     }
                     ctx.restore();
                 }
@@ -1835,15 +1996,35 @@
 
                 // Draw Enemy Bullets
                 enemyBullets.forEach(eb => {
+                    ctx.save();
                     ctx.beginPath();
                     ctx.arc(eb.x, eb.y, eb.radius || 4, 0, Math.PI * 2);
                     ctx.fillStyle = eb.color;
+                    if (eb.isStealthShot) {
+                        ctx.shadowColor = '#fb7185';
+                        ctx.shadowBlur = 12;
+                    }
                     ctx.fill();
                     if (eb.isSpecial) {
                         ctx.strokeStyle = '#ffffff';
                         ctx.lineWidth = 1.5;
                         ctx.stroke();
                     }
+                    ctx.restore();
+                });
+
+                stealthExplosions.forEach(explosion => {
+                    const progress = explosion.frames / STEALTH_EXPLOSION_FRAMES;
+                    ctx.save();
+                    ctx.globalAlpha = 0.4 * (1 - progress);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(explosion.x, explosion.y, STEALTH_EXPLOSION_RADIUS * progress, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
                 });
 
                 // Draw Player Ship (FIXED ORIENTATION: FACING STRAIGHT UPWARDS)
